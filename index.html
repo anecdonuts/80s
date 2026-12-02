@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random '80s Hit</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1b1035;color:#fff;text-align:center}
+  .box{padding:28px}
+  h1{font-size:1.4rem;margin:0 0 8px;color:#ff5fa2}
+  p{margin:6px 0 18px;color:#d9d0ff}
+  a.btn{display:inline-block;padding:12px 20px;border-radius:999px;background:#ff5fa2;color:#1b1035;
+        font-weight:700;text-decoration:none}
+  a.alt{display:block;margin-top:14px;color:#9fe7ff;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🎶 Your random '80s hit…</h1>
+  <p id="song">Picking a song…</p>
+  <a class="btn" id="go" href="https://www.youtube.com">Play it on YouTube</a>
+  <a class="alt" href="#" id="again">Pick another one</a>
+</div>
+<script>
+const SONGS = [
+  ["Take On Me","a-ha"],["Billie Jean","Michael Jackson"],["Don't Stop Believin'","Journey"],
+  ["Sweet Child O' Mine","Guns N' Roses"],["Livin' on a Prayer","Bon Jovi"],["Girls Just Want to Have Fun","Cyndi Lauper"],
+  ["Every Breath You Take","The Police"],["Africa","Toto"],["Never Gonna Give You Up","Rick Astley"],
+  ["Like a Prayer","Madonna"],["Beat It","Michael Jackson"],["Footloose","Kenny Loggins"],
+  ["Eye of the Tiger","Survivor"],["Jessie's Girl","Rick Springfield"],["Don't You (Forget About Me)","Simple Minds"],
+  ["Here I Go Again","Whitesnake"],["Total Eclipse of the Heart","Bonnie Tyler"],["Material Girl","Madonna"],
+  ["Wake Me Up Before You Go-Go","Wham!"],["Careless Whisper","George Michael"],["Tainted Love","Soft Cell"],
+  ["Come On Eileen","Dexys Midnight Runners"],["Sweet Dreams (Are Made of This)","Eurythmics"],
+  ["White Wedding","Billy Idol"],["Rebel Yell","Billy Idol"],["Hungry Like the Wolf","Duran Duran"],
+  ["Back in Black","AC/DC"],["Pour Some Sugar on Me","Def Leppard"],["Jump","Van Halen"],
+  ["Walk Like an Egyptian","The Bangles"],["Karma Chameleon","Culture Club"],["I Wanna Dance with Somebody","Whitney Houston"],
+  ["Purple Rain","Prince"],["When Doves Cry","Prince"],["Thriller","Michael Jackson"],
+  ["Don't Want to Lose Your Love","Gloria Estefan"],["Rhythm Is Gonna Get You","Gloria Estefan"],
+  ["Uptown Girl","Billy Joel"],["We Didn't Start the Fire","Billy Joel"],["Ghostbusters","Ray Parker Jr."],
+  ["Call Me","Blondie"],["The Tide Is High","Blondie"],["Push It","Salt-N-Pepa"],
+  ["It Takes Two","Rob Base and DJ E-Z Rock"],["Walk This Way","Run-DMC & Aerosmith"],
+  ["Everybody Wants to Rule the World","Tears for Fears"],["Shout","Tears for Fears"],
+  ["The Final Countdown","Europe"],["Separate Ways (Worlds Apart)","Journey"],["Faithfully","Journey"],
+  ["Small Town","John Mellencamp"],["Jack & Diane","John Mellencamp"],["Born in the U.S.A.","Bruce Springsteen"],
+  ["Dancing in the Dark","Bruce Springsteen"],["Under Pressure","Queen & David Bowie"],["Another One Bites the Dust","Queen"],
+  ["Let's Dance","David Bowie"],["Love Shack","The B-52's"],["Mickey","Toni Basil"],
+  ["Safety Dance","Men Without Hats"],["99 Luftballons","Nena"],["Don't You Want Me","The Human League"],
+  ["Owner of a Lonely Heart","Yes"],["In the Air Tonight","Phil Collins"],
+  ["Hold On Loosely",".38 Special"],["Kickstart My Heart","Mötley Crüe"],
+  ["Every Rose Has Its Thorn","Poison"],["Islands in the Stream","Kenny Rogers & Dolly Parton"],
+  ["9 to 5","Dolly Parton"],["Mountain Music","Alabama"],["Lady","Kenny Rogers"],
+  ["Ain't Nobody","Chaka Khan"],["Let's Groove","Earth, Wind & Fire"],["Celebration","Kool & the Gang"],
+  ["Super Freak","Rick James"],["Smooth Operator","Sade"],["Time After Time","Cyndi Lauper"],
+  ["Head Over Heels","Tears for Fears"],["Kiss","Prince"],["Bad","Michael Jackson"],
+  ["Holding Out for a Hero","Bonnie Tyler"],["Danger Zone","Kenny Loggins"],["Flashdance... What a Feeling","Irene Cara"]
+];
+function pick(){
+  const [t,a] = SONGS[Math.floor(Math.random()*SONGS.length)];
+  const q = encodeURIComponent(t+" "+a+" official video");
+  const url = "https://www.youtube.com/results?search_query="+q;
+  document.getElementById("song").textContent = "“"+t+"” — "+a;
+  document.getElementById("go").href = url;
+  return url;
+}
+const url = pick();
+document.getElementById("again").onclick = e => { e.preventDefault(); location.replace(pick()); };
+// go straight to YouTube
+setTimeout(() => location.replace(url), 900);
+</script>
+</body>
+</html>
