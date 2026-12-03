@@ -3,275 +3,300 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>'80s Hit of the Month</title>
-<script>
-/*
-  HOW IT WORKS
-  - Year:  last digit of today's year -> 198X   (2026 -> 1986, 2028 -> 1988, 2030 -> 1980)
-  - Month: today's month                         (December -> December)
-  - Plays a random song that DEBUTED on the Billboard Hot 100 in that month
-    of that year and later reached the top 30.
-  - If a month hasn't been filled in yet, it falls back to the random '80s playlist.
-
-  TO ADD A MONTH: add a line like  "1987-01": [ ...video IDs... ],
-  (the video ID is the part after "watch?v=" in a YouTube link)
-*/
-var HITS = {
-  "1986-12": [
-    "snsTmi9N9Gs", // Madonna - Open Your Heart (#1)
-    "lMGaiSqOp58", // Bon Jovi - Livin' On A Prayer (#1)
-    "5jl8mzCaCr0", // Linda Ronstadt & James Ingram - Somewhere Out There (#2)
-    "pnNyJ0LXhNw", // Lionel Richie - Ballerina Girl (#7)
-    "pYoN9OraOWM", // Beastie Boys - (You Gotta) Fight For Your Right (To Party!) (#7)
-    "euJh8lwbxFs", // Boston - We're Ready (#9)
-    "hjOEgDppd6k", // Journey - I'll Be Alright Without You (#14)
-    "o0JqC2UDpoE", // Eddie Money - I Wanna Go Back (#14)
-    "sn8KYD1Vco0", // Cameo - Candy (#21)
-    "EWkrAOnMk4I", // Corey Hart - Can't Help Falling In Love (#24)
-    "N9R9m1U0vQU", // Jeff Lorber feat. Karyn White - Facts Of Love (#27)
-    "9tadGA5QJbU"  // Aretha Franklin - Jimmy Lee (#28)
-  ],
-  "1987-01": [
-    "atiJkXBEJks", // Huey Lewis & The News - Jacob's Ladder (#1)
-    "tub93PAAO3k", // Starship - Nothing's Gonna Stop Us Now (#1)
-    "J9gKyRmic20", // Crowded House - Don't Dream It's Over (#2)
-    "GPTK7LOj24k", // Janet Jackson - Let's Wait Awhile (#2)
-    "bDgOwX72fLI", // Bruce Hornsby & The Range - Mandolin Rain (#4)
-    "SGi3AvfFfuA", // Expose - Come Go With Me (#5)
-    "ezFX2NTRSwQ", // Lou Gramm - Midnight Blue (#5)
-    "EfXy1ORKzKQ", // Bruce Willis - Respect Yourself (#5)
-    "9jK-NcRmVcw", // Europe - The Final Countdown (#8)
-    "pJNazEjVd6Y", // Wang Chung - Let's Go! (#9)
-    "OfSHzD21Oz4", // REO Speedwagon - That Ain't Love (#16)
-    "XW9iOaNaO7A", // Hipsway - The Honeythief (#19)
-    "FpKq5xBO9PQ"  // Shirley Murdock - As We Lay (#23)
-  ],
-  "1987-02": [
-    "fDxzQJaA228", // Aretha Franklin & George Michael - I Knew You Were Waiting (For Me) (#1)
-    "kbyjaUJWWmk", // Club Nouveau - Lean On Me (#1)
-    "T9Jcs45GhxU", // Chris de Burgh - The Lady In Red (#3)
-    "gvsaWu_dBqE", // Genesis - Tonight, Tonight, Tonight (#3)
-    "9gaT6HtLGlU", // Steve Winwood - The Finer Things (#8)
-    "oohJL3pjNbU", // Kool & The Gang - Stone Love (#10)
-    "HvnV2jFeWNQ", // The Bangles - Walking Down Your Street (#11)
-    "mUg5aEy-8CQ", // Glenn Medeiros - Nothing's Gonna Change My Love For You (#12)
-    "e0GVixJvt-g", // Tina Turner - What You Get Is What You See (#13)
-    "mxdM6qnGPso", // Robbie Nevil - Dominoes (#14)
-    "HwOzeaL08Gg", // Peter Wolf - Come As You Are (#15)
-    "HRpTmBAnkp0", // Donna Allen - Serious (#21)
-    "2gQEDwjhaDE", // The Robert Cray Band - Smoking Gun (#22)
-    "88Ou9o-E4LA", // World Party - Ship Of Fools (Save Me From Tomorrow) (#27)
-    "jLTJ5ktfyw8"  // Simply Red - The Right Thing (#27)
-  ],
-  "1987-03": [
-    "6dOwHzCHfgA",  // Cutting Crew - (I Just) Died In Your Arms (#1)
-    "YOHopl2xPj0",  // Atlantic Starr - Always (#1)
-    "ujNeHIo7oTE",  // U2 - With Or Without You (#1)
-    "xJZF-skCY-M",  // Kim Wilde - You Keep Me Hangin' On (#1)
-    "YQL-B3PNkeI",  // Jody Watley - Looking For A New Love (#2)
-    "8EdxM72EZ94",  // Prince - Sign 'O' The Times (#3)
-    "zpzdgmqIHOQ",  // Madonna - La Isla Bonita (#4)
-    "4hPv6EuV7dM",  // Fleetwood Mac - Big Love (#5)
-    "x2bE6jzACFQ",  // Bryan Adams - Heat Of The Night (#6)
-    "r7nEk1TTRjY",  // The Breakfast Club - Right On Track (#7)
-    "yKY6ulKx9w0",  // Smokey Robinson - Just To See Her (#8)
-    "xCChxBSRo1Y",  // Poison - Talk Dirty To Me (#9)
-    "3pYNd0MSVXs",  // Kenny Loggins - Meet Me Half Way (#11)
-    "BdXklYUJCxI",  // Cyndi Lauper - What's Going On (#12)
-    "vnZ3qmWyb0I",  // Chicago - If She Would Have Been Faithful... (#17)
-    "pdFWZXOzVBY",  // Boston - Can'tcha Say (You Believe In Me) / Still In Love (#20)
-    "uLek1Xtp9q8",  // Lionel Richie - Se La (#20)
-    "4ZgQ1GL135M",  // Company B - Fascinated (#21) [fan upload - check]
-    "RXfXTB7UcuU"  // The Psychedelic Furs - Heartbreak Beat (#26)
-  ],
-  "1987-04": [
-    "51Iq8JmmfxY",  // Lisa Lisa And Cult Jam - Head To Toe (#1)
-    "qQIO3pBFfXI",  // Genesis - In Too Deep (#3)
-    "WI-DffT-4ro",  // The System - Don't Disturb This Groove (#4)
-    "QN2RnjFHmNY",  // Kenny G - Songbird (#4)
-    "K0CGN2763Wk",  // Herb Alpert feat. Janet Jackson - Diamonds (#5)
-    "SRvCvsRp5ho",  // Bon Jovi - Wanted Dead Or Alive (#7)
-    "ROea9YecqBQ",  // Huey Lewis & The News - I Know What I Like (#9)
-    "9x1RcVrGjGM",  // Level 42 - Lessons In Love (#12)
-    "TCFAzPl1QmE",  // Tom Petty And The Heartbreakers - Jammin' Me (#18)
-    "ClxXDfvtoj0",  // Billy Idol - Sweet Sixteen (#20)
-    "eK4MyREDv1M",  // David Bowie - Day-In Day-Out (#21)
-    "cRUop14ukAY"  // Eddie Money - Endless Nights (#21)
-  ],
-  "1987-05": [
-    "1Cw1ng75KP0",  // Heart - Alone (#1)
-    "eH3giaIzONA",  // Whitney Houston - I Wanna Dance With Somebody (Who Loves Me) (#1)
-    "B8hL12fVHbA",  // Bob Seger - Shakedown (#1)
-    "YJ1ThVnPr3w",  // T'Pau - Heart And Soul (#4)
-    "4T1t5OFOYDU",  // Debbie Gibson - Only In My Dreams (#4)
-    "2v8YragSIuI",  // Expose - Point Of No Return (#5)
-    "CZkjeJKBI0M",  // Gloria Estefan & Miami Sound Machine - Rhythm Is Gonna Get You (#5)
-    "uE-itlGNap4",  // Pseudo Echo - Funkytown (#6)
-    "WyBKzBtaKWM",  // Crowded House - Something So Strong (#7)
-    "Fz_d-2hfiYk",  // Robbie Nevil - Wot's It To Ya (#10)
-    "d2XdmyBtCRQ",  // Motley Crue - Girls, Girls, Girls (#12)
-    "DhB8Wpp958k",  // The Nylons - Kiss Him Goodbye (#12)
-    "Adw772km7PQ",  // Steve Winwood - Back In The High Life Again (#13)
-    "Q-gu1KETjVY",  // Janet Jackson - The Pleasure Principle (#14)
-    "W5pWMyfFKF0",  // Klymaxx - I'd Still Say Yes (#18)
-    "YIC6MHLaZLs",  // Surface - Happy (#20)
-    "o-UMMm642XY",  // Al Jarreau - Moonlighting (Theme) (#23)
-    "XvHBJts6Zuk",  // Partland Brothers - Soul City (#27)
-    "ELtpTBf-pMU"  // Europe - Rock The Night (#30)
-  ],
-  "1987-06": [
-    "e3-5YC_oHjE",  // U2 - I Still Haven't Found What I'm Looking For (#1)
-    "YicJPLT1dWU",  // Los Lobos - La Bamba (#1)
-    "r3AP26ywQsQ",  // George Michael - I Want Your Sex (#2)
-    "Bayo4TZzjYA",  // Richard Marx - Don't Mean Nothing (#3)
-    "VZt7J0iaUD0",  // Suzanne Vega - Luka (#3)
-    "gaMzEJYAJ5s",  // Dan Hill & Vonda Shepard - Can't We Try (#6)
-    "foyB2_Kdgx4",  // The Jets - Cross My Broken Heart (#7)
-    "2C0oX8ZVSmA",  // The Whispers - Rock Steady (#7)
-    "nVVCUuxStww",  // Starship - It's Not Over ('Til It's Over) (#9)
-    "mHzfhU8t5i8",  // Living In A Box - Living In A Box (#17)
-    "9b4F_ppjnKU",  // Fleetwood Mac - Seven Wonders (#19)
-    "EtnNcX-LfFM",  // Sammy Hagar - Give To Live (#23)
-    "7hqgC3W9GUI",  // Danny Wilson - Mary's Prayer (#23)
-    "xLsVEPrNtTE",  // Bryan Adams - Hearts On Fire (#26)
-    "BaBo44B6Ark"  // Jonathan Butler - Lies (#27)
-  ],
-  "1987-07": [
-    "WyF8RHM1OCg",  // Whitesnake - Here I Go Again (#1)
-    "r0qDBYiOBrc",  // Madonna - Who's That Girl (#1)
-    "4KI7twZHJdw",  // Bananarama - I Heard A Rumour (#4)
-    "BTV5FvNCbhk",  // ABC - When Smokey Sings (#5)
-    "lpdZvewjwJs",  // Huey Lewis & The News - Doing It All For My Baby (#6)
-    "mzvk0fWtCs0",  // Grateful Dead - Touch Of Grey (#9)
-    "zEVoEd7w0BY",  // Smokey Robinson - One Heartbeat (#10)
-    "VZzNOhPK2Cw",  // Dionne Warwick & Jeffrey Osborne - Love Power (#12)
-    "tJI2KLrO3wQ",  // Fat Boys & The Beach Boys - Wipeout (#12)
-    "IdzNxPQ9aYc",  // Natalie Cole - Jump Start (#13)
-    "IVbNZFE_Sl0",  // Jellybean feat. Elisa Fiorillo - Who Found Who (#16)
-    "KmowJO7sg4k",  // REO Speedwagon - In My Dreams (#19)
-    "BZaXjfrmW3o"  // Alexander O'Neal - Fake (#25)
-  ],
-  "1987-08": [
-    "KmWE9UBFwtY",  // Europe - Carrie (#3)
-    "i_4PlM85NJo",  // Whitney Houston - Didn't We Almost Have It All (#1)
-    "GAmVuYEeSSg",  // Michael Jackson & Siedah Garrett - I Just Can't Stop Loving You (#1)
-    "w6Q3mHyzn78",  // Tiffany - I Think We're Alone Now (#1)
-    "If8by9Df4wM",  // Lisa Lisa And Cult Jam - Lost In Emotion (#1)
-    "_jCuroTbqBI",  // Prince - U Got The Look (#2)
-    "uCGD9dT12C0",  // Fleetwood Mac - Little Lies (#4)
-    "giKWS-nm8ek",  // LeVert - Casanova (#5)
-    "IIOJdMdS56k",  // Swing Out Sister - Breakout (#6)
-    "BR4cR9CeLi0",  // Exposé - Let Me Be The One (#7)
-    "fM44F-M78Vs",  // Heart - Who Will You Run To (#7)
-    "myo9wXrNUP4",  // John Mellencamp - Paper In Fire (#9)
-    "NEUX-HYRtUA",  // LL Cool J - I Need Love (#14)
-    "cGHnB8epj54",  // Kenny G - Don't Make Me Wait For Love (#15)
-    "DmFdW1JyccA",  // The Cars - You Are The Girl (#17)
-    "pCjeX08WdYQ",  // David Bowie - Never Let Me Down (#27)
-    "L-3JTZnuzR0",  // The Other Ones - Holiday (#29)
-    "ZeGntbLdUb0"  // Mr. Mister - Something Real (#29)
-  ],
-  "1987-09": [
-    "4BQLE_RrTSU",  // Bill Medley & Jennifer Warnes - (I've Had) The Time Of My Life (#1)
-    "Sd4SJVsTulc",  // Michael Jackson - Bad (#1)
-    "NOGEyBeoBGM",  // Belinda Carlisle - Heaven Is A Place On Earth (#1)
-    "sYYAv-QW38Q",  // Billy Idol - Mony Mony (Live) (#1)
-    "nWq7zPVlkoo",  // Madonna - Causing A Commotion (#2)
-    "IFrwxGVWKRo",  // Richard Marx - Should've Known Better (#3)
-    "kssol0leTWA",  // Pretty Poison - Catch Me (I'm Falling) (#8)
-    "Y6-PFIL1IwI",  // Cutting Crew - I've Been In Love Before (#9)
-    "dRHetRTOD1Q",  // Pet Shop Boys - It's A Sin (#9)
-    "j7oQEPfe-O8",  // R.E.M. - The One I Love (#9)
-    "BJJ_HJ-9JNM",  // Poison - I Won't Forget You (#13)
-    "GzZWSrr5wFI",  // U2 - Where The Streets Have No Name (#13)
-    "dpc8uZtKn7A",  // Squeeze - Hourglass (#15)
-    "V-voFydnXGA",  // Michael Bolton - That's What Love Is All About (#19)
-    "PE3_1Xl4jE0",  // Los Lobos - Come On, Let's Go (#21)
-    "sCUilkA38Xo"  // Timothy B. Schmit - Boys Night Out (#25)
-  ],
-  "1987-10": [
-    "6Cs3Pvmmv0E",  // George Michael - Faith (#1)
-    "_71w4UA2Oxo",  // George Harrison - Got My Mind Set On You (#1)
-    "F93ywiGMDnQ",  // INXS - Need You Tonight (#1)
-    "0YjSHbA6HQQ",  // Whitney Houston - So Emotional (#1)
-    "GOJk0HW_hJw",  // Whitesnake - Is This Love (#2)
-    "jv1YwsbIxDw",  // Debbie Gibson - Shake Your Love (#4)
-    "idnJnjV_8rg",  // Bruce Springsteen - Brilliant Disguise (#5)
-    "fL7Za5waqls",  // Jody Watley - Don't You Want Me (#6)
-    "Ud6sU3AclT4",  // Taylor Dayne - Tell It To My Heart (#7)
-    "KYps5LfOaGg",  // Sting - We'll Be Together (#7)
-    "KF0gsbQKhD8",  // John Mellencamp - Cherry Bomb (#8)
-    "OzGhRBWUCcg",  // Icehouse - Crazy (#14)
-    "nf0oXY4nDxE",  // Aerosmith - Dude (Looks Like A Lady) (#14)
-    "mBfJOkPZVM4",  // Def Leppard - Animal (#19)
-    "Q-7RCRxG9Ww",  // Stevie Wonder - Skeletons (#19)
-    "3L4DBZIP8Z0",  // The Jets - I Do You (#20)
-    "3zUUtf7gOe8",  // Men Without Hats - Pop Goes The World (#20)
-    "BD65PhiNzEw",  // Laura Branigan - Power Of Love (#26)
-    "gbfEXSGnO_4"  // Yes - Love Will Find A Way (#30)
-  ],
-  "1987-11": [
-    "sDZzlmGkb18",  // Tiffany - Could've Been (#1)
-    "Yqk6y5Hmy9s",  // Exposé - Seasons Change (#1)
-    "HzZ_urpj4As",  // Michael Jackson - The Way You Make Me Feel (#1)
-    "TxrwImCJCqk",  // The Bangles - Hazy Shade Of Winter (#2)
-    "c1xf_RWhwso",  // Roger - I Want To Be Your Man (#3)
-    "2ssCL292DQA",  // Eric Carmen - Hungry Eyes (#4)
-    "DYweHGwASKU",  // Gloria Estefan & Miami Sound Machine - Can't Stay Away From You (#6)
-    "n-7Gck2-Hkg",  // Elton John - Candle In The Wind (Live) (#6)
-    "gJs-9YYiHD0",  // Paul Carrack - Don't Shed A Tear (#9)
-    "t5Px4jY1TVc",  // Prince - I Could Never Take The Place Of Your Man (#10)
-    "ykIRhszzm9U",  // Cher - I Found Someone (#10)
-    "h1vO6QoACPk",  // Heart - There's The Girl (#12)
-    "cq5y94UErRc",  // Natalie Cole - I Live For Your Love (#13)
-    "AGQR_EJRpCY",  // M/A/R/R/S - Pump Up The Volume (#13)
-    "YF1R0hc5Q2I",  // Fleetwood Mac - Everywhere (#14)
-    "vCadcBR95oU",  // Salt-N-Pepa - Push It (#19)
-    "srNCdHwJzBk",  // Stryper - Honestly (#23)
-    "OON5C4-AHOw"  // The Cover Girls - Because Of You (#27)
-  ],
-  "1987-12": [
-    "dQw4w9WgXcQ",  // Rick Astley - Never Gonna Give You Up (#1)
-    "Wn9E5i7l-Eg",  // Pet Shop Boys & Dusty Springfield - What Have I Done To Deserve This? (#2)
-    "lU9p1WRfA9w",  // Patrick Swayze - She's Like The Wind (#3)
-    "5atiLWT4emI",  // Foreigner - Say You Will (#6)
-    "M4K7XZGeHTE"  // Bruce Springsteen - Tunnel Of Love (#9)
-  ]
-};
-
-// Fallback: official '80s hits playlist (used for months not filled in yet)
-var FALLBACK_LIST  = "RDCLAK5uy_lMzHW51iFg1Kx0d_2EHpzbOgCrwtu8cgI";
-var FALLBACK_COUNT = 100;
-
-function pickUrl(now) {
-  var year  = 1980 + (now.getFullYear() % 10);
-  var month = String(now.getMonth() + 1);
-  if (month.length < 2) month = "0" + month;
-  var songs = HITS[year + "-" + month];
-  if (songs && songs.length) {
-    var id = songs[Math.floor(Math.random() * songs.length)];
-    return "https://www.youtube.com/watch?v=" + id;
-  }
-  var n = 1 + Math.floor(Math.random() * FALLBACK_COUNT);
-  return "https://www.youtube.com/watch?list=" + FALLBACK_LIST + "&index=" + n;
-}
-
-var url = pickUrl(new Date());
-location.replace(url);
-</script>
+<title>Today's '80s Hit</title>
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:#1b1035;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
-  h1{color:#ff5fa2;font-size:1.3rem}
-  a{display:inline-block;margin-top:10px;padding:12px 22px;border-radius:999px;background:#ff5fa2;color:#1b1035;
-    font-weight:700;text-decoration:none}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#1b1035;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+       display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+  .card{width:100%;max-width:380px;background:linear-gradient(160deg,#2a1752,#1b1035);border:2px solid #ff5fa2;border-radius:20px;
+        padding:28px 22px 22px;box-shadow:0 0 30px rgba(255,95,162,.35)}
+  .kicker{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#4ee6f0}
+  .date{font-size:30px;font-weight:800;margin:6px 0 18px;color:#ff5fa2;line-height:1.1}
+  .rank{display:inline-block;font-size:14px;font-weight:700;background:#ff5fa2;color:#1b1035;border-radius:999px;padding:5px 12px;margin-bottom:14px}
+  .title{font-size:24px;font-weight:800;line-height:1.2}
+  .artist{font-size:17px;color:#d9cff5;margin-top:6px}
+  .bar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin:22px 0 16px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#4ee6f0;transition:width 3s linear}
+  .play{display:block;width:100%;padding:14px;border-radius:12px;background:#ff5fa2;color:#1b1035;font-weight:800;font-size:17px;text-decoration:none}
+  .foot{font-size:13px;color:#a99bd1;margin-top:14px}
 </style>
 </head>
 <body>
-<div>
-  <h1>🎶 Cueing up an '80s hit…</h1>
-  <a id="go" href="https://www.youtube.com/playlist?list=RDCLAK5uy_lMzHW51iFg1Kx0d_2EHpzbOgCrwtu8cgI">Tap here if it doesn't start</a>
+<div class="card">
+  <div class="kicker" id="kicker">Today in >On this day in<rsquo;80s music</div>
+  <div class="date" id="date">&nbsp;</div>
+  <div class="rank" id="rank">&nbsp;</div>
+  <div class="title" id="title">&nbsp;</div>
+  <div class="artist" id="artist">&nbsp;</div>
+  <div class="bar"><i id="bar"></i></div>
+  <a class="play" id="go" href="#">&#9654; Play now</a>
+  <div class="foot">Scan again for another hit from this week &mdash; new chart every week!</div>
 </div>
-<script>document.getElementById("go").href = url;</script>
+<script>
+// ---- SONGS: [YouTube video ID, artist, title] ----
+var SONGS = [
+  ["KrZHPOeOxQQ", "Bon Jovi", "You Give Love A Bad Name"],
+  ["n5X6lrtwBvg", "The Human League", "Human"],
+  ["P51LunEV3Sk", "Madonna", "True Blue"],
+  ["c-ENYuomYzA", "Peter Cetera With Amy Grant", "The Next Time I Fall"],
+  ["LB5YkmjalDg", "Huey Lewis & The News", "Hip To Be Square"],
+  ["MZjAantupsA", "Cameo", "Word Up"],
+  ["S4mCIsmiAWc", "Boston", "Amanda"],
+  ["cOeKidp-iWo", "Bruce Hornsby & The Range", "The Way It Is"],
+  ["Y_7FY-BHnTg", "Lionel Richie", "Love Will Conquer All"],
+  ["Cv6tuzHUuuk", "The Bangles", "Walk Like An Egyptian"],
+  ["BoXu6QmxpJE", "Wang Chung", "Everybody Have Fun Tonight"],
+  ["_L9epO3tJT4", "Billy Idol", "To Be A Lover"],
+  ["Z9z0e1Wm64M", "Duran Duran", "Notorious"],
+  ["Uc8wmLul3uw", "Gregory Abbott", "Shake You Down"],
+  ["z5i9vT8wGY8", "Ben E. King", "Stand By Me"],
+  ["CGtf9QfITQw", "Robbie Nevil", "C'est La Vie"],
+  ["FMuoowyCkUU", "Janet Jackson", "Control"],
+  ["mn91L9goKfQ", "Bruce Springsteen", "War"],
+  ["qbAab1hTxN4", "Pretenders", "Don't Get Me Wrong"],
+  ["hsRjxbewdBY", "Billy Vera & The Beaters", "At This Moment"],
+  ["d812E8q7I4A", "Survivor", "Is This Love"],
+  ["snsTmi9N9Gs", "Madonna", "Open Your Heart"],
+  ["Yq7FKO5DlV0", "Genesis", "Land Of Confusion"],
+  ["UHYtsnSlCg0", "Glass Tiger", "Someday"],
+  ["svHeFdSvPL0", "Cyndi Lauper", "Change Of Heart"],
+  ["Q8iSSmBTMcs", "Kool & The Gang", "Victory"],
+  ["lMGaiSqOp58", "Bon Jovi", "Livin' On A Prayer"],
+  ["_CMW-zqXtaY", "Samantha Fox", "Touch Me (I Want Your Body)"],
+  ["WonOudGMSdc", "The Georgia Satellites", "Keep Your Hands To Yourself"],
+  ["d_l-st8Q1S0", "Chicago", "Will You Still Love Me?"],
+  ["euJh8lwbxFs", "Boston", "We're Ready"],
+  ["atiJkXBEJks", "Huey Lewis & The News", "Jacob's Ladder"],
+  ["pnNyJ0LXhNw", "Lionel Richie", "Ballerina Girl"],
+  ["Dr1pZHPExlE", "The Jets", "You Got It All"],
+  ["r3Ui8_oqc9Q", "Ready For The World", "Love You Down"],
+  ["5jl8mzCaCr0", "Linda Ronstadt & James Ingram", "Somewhere Out There (From \"An American Tail\")"],
+  ["EfXy1ORKzKQ", "Bruce Willis", "Respect Yourself"],
+  ["pYoN9OraOWM", "Beastie Boys", "(You Gotta) Fight For Your Right (To Party!)"],
+  ["PBAl9cchQac", "Peter Gabriel", "Big Time"],
+  ["bDgOwX72fLI", "Bruce Hornsby & The Range", "Mandolin Rain"],
+  ["GPTK7LOj24k", "Janet Jackson", "Let's Wait Awhile"],
+  ["kbyjaUJWWmk", "Club Nouveau", "Lean On Me"],
+  ["tub93PAAO3k", "Starship", "Nothing's Gonna Stop Us Now"],
+  ["gvsaWu_dBqE", "Genesis", "Tonight, Tonight, Tonight"],
+  ["SGi3AvfFfuA", "Expose", "Come Go With Me"],
+  ["9jK-NcRmVcw", "Europe", "The Final Countdown"],
+  ["J9gKyRmic20", "Crowded House", "Don't Dream It's Over"],
+  ["fDxzQJaA228", "Aretha Franklin & George Michael", "I Knew You Were Waiting (For Me)"],
+  ["pJNazEjVd6Y", "Wang Chung", "Let's Go!"],
+  ["8EdxM72EZ94", "Prince", "Sign 'O' The Times"],
+  ["ezFX2NTRSwQ", "Lou Gramm", "Midnight Blue"],
+  ["9gaT6HtLGlU", "Steve Winwood", "The Finer Things"],
+  ["YQL-B3PNkeI", "Jody Watley", "Looking For A New Love"],
+  ["6dOwHzCHfgA", "Cutting Crew", "(I Just) Died In Your Arms"],
+  ["zpzdgmqIHOQ", "Madonna", "La Isla Bonita"],
+  ["ujNeHIo7oTE", "U2", "With Or Without You"],
+  ["oohJL3pjNbU", "Kool & The Gang", "Stone Love"],
+  ["x2bE6jzACFQ", "Bryan Adams", "Heat Of The Night"],
+  ["T9Jcs45GhxU", "Chris de Burgh", "The Lady In Red"],
+  ["4hPv6EuV7dM", "Fleetwood Mac", "Big Love"],
+  ["xJZF-skCY-M", "Kim Wilde", "You Keep Me Hangin' On"],
+  ["xCChxBSRo1Y", "Poison", "Talk Dirty To Me"],
+  ["YOHopl2xPj0", "Atlantic Starr", "Always"],
+  ["51Iq8JmmfxY", "Lisa Lisa And Cult Jam", "Head To Toe"],
+  ["r7nEk1TTRjY", "The Breakfast Club", "Right On Track"],
+  ["ROea9YecqBQ", "Huey Lewis & The News", "I Know What I Like"],
+  ["SRvCvsRp5ho", "Bon Jovi", "Wanted Dead Or Alive"],
+  ["qQIO3pBFfXI", "Genesis", "In Too Deep"],
+  ["K0CGN2763Wk", "Herb Alpert", "Diamonds"],
+  ["eH3giaIzONA", "Whitney Houston", "I Wanna Dance With Somebody (Who Loves Me)"],
+  ["yKY6ulKx9w0", "Smokey Robinson", "Just To See Her"],
+  ["1Cw1ng75KP0", "Heart", "Alone"],
+  ["QN2RnjFHmNY", "Kenny G", "Songbird"],
+  ["B8hL12fVHbA", "Bob Seger", "Shakedown (From \"Beverly Hills Cop II\")"],
+  ["WI-DffT-4ro", "The System", "Don't Disturb This Groove"],
+  ["2v8YragSIuI", "Expose", "Point Of No Return"],
+  ["uE-itlGNap4", "Pseudo Echo", "Funkytown"],
+  ["WyBKzBtaKWM", "Crowded House", "Something So Strong"],
+  ["e3-5YC_oHjE", "U2", "I Still Haven't Found What I'm Looking For"],
+  ["r3AP26ywQsQ", "George Michael", "I Want Your Sex (From \"Beverly Hills Cop II\")"],
+  ["CZkjeJKBI0M", "Gloria Estefan & Miami Sound Machine", "Rhythm Is Gonna Get You"],
+  ["YJ1ThVnPr3w", "T'Pau", "Heart And Soul"],
+  ["foyB2_Kdgx4", "The Jets", "Cross My Broken Heart (From \"Beverly Hills Cop II\")"],
+  ["VZt7J0iaUD0", "Suzanne Vega", "Luka"],
+  ["Fz_d-2hfiYk", "Robbie Nevil", "Wot's It To Ya"],
+  ["r0qDBYiOBrc", "Madonna", "Who's That Girl"],
+  ["YicJPLT1dWU", "Los Lobos", "La Bamba"],
+  ["Bayo4TZzjYA", "Richard Marx", "Don't Mean Nothing"],
+  ["4T1t5OFOYDU", "Debbie Gibson", "Only In My Dreams"],
+  ["2C0oX8ZVSmA", "The Whispers", "Rock Steady"],
+  ["GAmVuYEeSSg", "Michael Jackson With Siedah Garrett", "I Just Can't Stop Loving You"],
+  ["i_4PlM85NJo", "Whitney Houston", "Didn't We Almost Have It All"],
+  ["nVVCUuxStww", "Starship", "It's Not Over ('til It's Over)"],
+  ["gaMzEJYAJ5s", "Dan Hill (Duet With Vonda Shepard)", "Can't We Try"],
+  ["WyF8RHM1OCg", "Whitesnake", "Here I Go Again"],
+  ["lpdZvewjwJs", "Huey Lewis & The News", "Doing It All For My Baby"],
+  ["BTV5FvNCbhk", "ABC", "When Smokey Sings"],
+  ["4KI7twZHJdw", "Bananarama", "I Heard A Rumour (From \"Disorderlies\")"],
+  ["If8by9Df4wM", "Lisa Lisa And Cult Jam", "Lost In Emotion"],
+  ["mzvk0fWtCs0", "Grateful Dead", "Touch Of Grey"],
+  ["KmWE9UBFwtY", "Europe", "Carrie"],
+  ["_jCuroTbqBI", "Prince", "U Got The Look"],
+  ["fM44F-M78Vs", "Heart", "Who Will You Run To"],
+  ["myo9wXrNUP4", "John Mellencamp", "Paper In Fire"],
+  ["zEVoEd7w0BY", "Smokey Robinson", "One Heartbeat"],
+  ["Sd4SJVsTulc", "Michael Jackson", "Bad"],
+  ["giKWS-nm8ek", "Levert", "Casanova"],
+  ["nWq7zPVlkoo", "Madonna", "Causing A Commotion"],
+  ["w6Q3mHyzn78", "Tiffany", "I Think We're Alone Now"],
+  ["sYYAv-QW38Q", "Billy Idol", "Mony Mony"],
+  ["BR4cR9CeLi0", "Expose", "Let Me Be The One"],
+  ["uCGD9dT12C0", "Fleetwood Mac", "Little Lies"],
+  ["IIOJdMdS56k", "Swing Out Sister", "Breakout"],
+  ["idnJnjV_8rg", "Bruce Springsteen", "Brilliant Disguise"],
+  ["4BQLE_RrTSU", "Bill Medley & Jennifer Warnes", "(I've Had) The Time Of My Life"],
+  ["dRHetRTOD1Q", "Pet Shop Boys", "It's A Sin"],
+  ["NOGEyBeoBGM", "Belinda Carlisle", "Heaven Is A Place On Earth"],
+  ["IFrwxGVWKRo", "Richard Marx", "Should've Known Better"],
+  ["Y6-PFIL1IwI", "Cutting Crew", "I've Been In Love Before"],
+  ["6Cs3Pvmmv0E", "George Michael", "Faith"],
+  ["KYps5LfOaGg", "Sting", "We'll Be Together"],
+  ["jv1YwsbIxDw", "Debbie Gibson", "Shake Your Love"],
+  ["GOJk0HW_hJw", "Whitesnake", "Is This Love"],
+  ["0YjSHbA6HQQ", "Whitney Houston", "So Emotional"],
+  ["j7oQEPfe-O8", "R.E.M.", "The One I Love"],
+  ["fL7Za5waqls", "Jody Watley", "Don't You Want Me"],
+  ["_71w4UA2Oxo", "George Harrison", "Got My Mind Set On You"],
+  ["kssol0leTWA", "Pretty Poison", "Catch Me (I'm Falling) (From The Film \"Hiding Out\")"],
+  ["cbKNICg-REA", "Steve Winwood", "Valerie"],
+  ["HzZ_urpj4As", "Michael Jackson", "The Way You Make Me Feel"],
+  ["KF0gsbQKhD8", "John Mellencamp", "Cherry Bomb"],
+  ["F93ywiGMDnQ", "INXS", "Need You Tonight"]
+];
+
+// ---- WEEKLY TOP 10: [chart week-ending date, [song indexes for #1..#10]] ----
+var WEEKS = [
+  ["1986-11-29", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
+  ["1986-12-06", [3, 0, 4, 7, 9, 5, 10, 1, 8, 11]],
+  ["1986-12-13", [7, 9, 4, 3, 10, 0, 11, 12, 13, 14]],
+  ["1986-12-20", [9, 7, 10, 12, 13, 11, 4, 15, 14, 3]],
+  ["1986-12-27", [9, 10, 12, 13, 7, 15, 16, 17, 14, 18]],
+  ["1987-01-03", [9, 10, 12, 13, 7, 15, 16, 17, 14, 18]],
+  ["1987-01-10", [9, 12, 13, 10, 15, 16, 7, 17, 19, 20]],
+  ["1987-01-17", [13, 15, 12, 9, 19, 16, 21, 22, 20, 10]],
+  ["1987-01-24", [19, 15, 13, 21, 16, 22, 23, 24, 20, 25]],
+  ["1987-01-31", [19, 21, 15, 22, 24, 16, 23, 13, 26, 27]],
+  ["1987-02-07", [21, 19, 26, 24, 27, 22, 28, 23, 29, 30]],
+  ["1987-02-14", [26, 21, 24, 27, 28, 29, 19, 31, 30, 32]],
+  ["1987-02-21", [26, 28, 29, 31, 27, 33, 32, 21, 34, 24]],
+  ["1987-02-28", [26, 31, 28, 29, 33, 35, 36, 37, 38, 32]],
+  ["1987-03-07", [26, 31, 33, 35, 36, 28, 37, 38, 39, 40]],
+  ["1987-03-14", [31, 35, 40, 26, 41, 39, 36, 38, 33, 42]],
+  ["1987-03-21", [41, 40, 42, 39, 35, 43, 31, 36, 44, 38]],
+  ["1987-03-28", [41, 42, 40, 43, 39, 35, 44, 45, 46, 47]],
+  ["1987-04-04", [42, 41, 43, 40, 44, 47, 46, 45, 39, 48]],
+  ["1987-04-11", [42, 41, 47, 43, 46, 44, 49, 50, 48, 51]],
+  ["1987-04-18", [47, 42, 46, 49, 50, 52, 41, 51, 44, 53]],
+  ["1987-04-25", [47, 46, 49, 52, 53, 42, 54, 51, 50, 55]],
+  ["1987-05-02", [53, 52, 46, 54, 49, 55, 47, 51, 42, 56]],
+  ["1987-05-09", [53, 52, 55, 54, 46, 49, 57, 58, 59, 47]],
+  ["1987-05-16", [55, 52, 53, 54, 58, 57, 59, 60, 61, 62]],
+  ["1987-05-23", [55, 52, 58, 60, 53, 57, 59, 62, 54, 61]],
+  ["1987-05-30", [55, 60, 58, 62, 59, 63, 64, 57, 65, 66]],
+  ["1987-06-06", [60, 62, 63, 58, 55, 67, 66, 59, 68, 69]],
+  ["1987-06-13", [62, 60, 63, 67, 69, 58, 66, 68, 55, 70]],
+  ["1987-06-20", [63, 62, 69, 67, 68, 71, 66, 60, 72, 70]],
+  ["1987-06-27", [69, 63, 67, 71, 62, 72, 73, 68, 70, 66]],
+  ["1987-07-04", [69, 71, 73, 63, 72, 67, 74, 70, 75, 76]],
+  ["1987-07-11", [71, 69, 73, 72, 74, 75, 76, 77, 63, 78]],
+  ["1987-07-18", [71, 73, 69, 74, 75, 76, 78, 77, 79, 80]],
+  ["1987-07-25", [71, 73, 78, 69, 79, 80, 77, 81, 74, 75]],
+  ["1987-08-01", [73, 78, 71, 79, 80, 81, 82, 83, 69, 84]],
+  ["1987-08-08", [78, 79, 73, 81, 83, 80, 85, 82, 71, 84]],
+  ["1987-08-15", [78, 85, 79, 83, 86, 81, 87, 82, 88, 80]],
+  ["1987-08-22", [85, 86, 83, 87, 79, 78, 88, 89, 81, 90]],
+  ["1987-08-29", [86, 85, 87, 83, 88, 90, 89, 91, 92, 93]],
+  ["1987-09-05", [86, 90, 85, 88, 91, 87, 93, 94, 89, 95]],
+  ["1987-09-12", [86, 90, 91, 94, 88, 93, 95, 96, 85, 97]],
+  ["1987-09-19", [90, 91, 86, 94, 96, 95, 93, 97, 98, 99]],
+  ["1987-09-26", [91, 94, 90, 97, 98, 96, 100, 86, 99, 101]],
+  ["1987-10-03", [91, 94, 98, 97, 100, 101, 102, 96, 103, 104]],
+  ["1987-10-10", [94, 98, 100, 97, 101, 91, 102, 105, 103, 106]],
+  ["1987-10-17", [98, 101, 100, 105, 107, 94, 102, 106, 103, 97]],
+  ["1987-10-24", [105, 107, 101, 98, 108, 106, 109, 110, 111, 100]],
+  ["1987-10-31", [105, 107, 108, 109, 106, 111, 110, 101, 112, 113]],
+  ["1987-11-07", [108, 107, 109, 111, 105, 114, 112, 113, 110, 115]],
+  ["1987-11-14", [108, 109, 114, 111, 116, 112, 113, 107, 115, 117]],
+  ["1987-11-21", [109, 114, 116, 108, 113, 112, 117, 111, 118, 119]],
+  ["1987-11-28", [114, 116, 109, 117, 119, 113, 108, 120, 118, 121]],
+  ["1987-12-05", [116, 114, 119, 117, 122, 121, 120, 123, 124, 125]],
+  ["1987-12-12", [119, 116, 117, 114, 122, 121, 123, 120, 125, 126]],
+  ["1987-12-19", [119, 122, 123, 121, 126, 125, 116, 127, 128, 120]],
+  ["1987-12-26", [119, 123, 122, 126, 121, 125, 129, 127, 130, 131]],
+  ["1988-01-02", [119, 123, 122, 126, 121, 125, 129, 127, 130, 131]]
+];
+
+var FALLBACK_LIST = "RDCLAK5uy_lMzHW51iFg1Kx0d_2EHpzbOgCrwtu8cgI", FALLBACK_COUNT = 100;
+var DELAY_MS = 3000;
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+// Seeded random (used only for the fallback playlist position).
+function seeded(str){
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h += 0x6D2B79F5; var t = h;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function pickSong(now){
+  // Map today onto the same day in the '80s: 2027 -> 1987, 2036 -> 1986, etc.
+  var y = 1980 + (now.getFullYear() % 10), m = now.getMonth(), d = now.getDate();
+  if (m === 1 && d === 29 && y % 4 !== 0) d = 28;
+  var target = y + "-" + pad(m + 1) + "-" + pad(d);
+  var label = MONTHS[m] + " " + d + ", " + y;
+  var today = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+
+  // The chart dated on or after the target day covers that week.
+  var week = null;
+  for (var i = 0; i < WEEKS.length; i++){
+    if (WEEKS[i][0] >= target){
+      var start = new Date(WEEKS[i][0] + "T12:00:00"); start.setDate(start.getDate() - 6);
+      var s = start.getFullYear() + "-" + pad(start.getMonth() + 1) + "-" + pad(start.getDate());
+      if (target >= s) week = WEEKS[i];
+      break;
+    }
+  }
+  if (!week){
+    var n = 1 + Math.floor(Math.random() * FALLBACK_COUNT);
+    return { label: label, rank: null,
+             url: "https://www.youtube.com/watch?list=" + FALLBACK_LIST + "&index=" + n };
+  }
+
+  // Fresh random pick on every scan, weighted: #1 is 10x as likely as #10.
+  var r = Math.random() * 55, pos = 0;
+  for (var p = 0; p < 10; p++){ r -= (10 - p); if (r < 0){ pos = p; break; } }
+  var song = SONGS[week[1][pos]];
+  return { label: label, rank: pos + 1, artist: song[1], title: song[2],
+           url: "https://www.youtube.com/watch?v=" + song[0] };
+}
+
+if (typeof document !== "undefined"){
+  var pick = pickSong(new Date());
+  document.getElementById("date").textContent = pick.label;
+  document.getElementById("go").href = pick.url;
+  if (pick.rank){
+    document.getElementById("rank").textContent = "#" + pick.rank + " on the charts this week";
+    document.getElementById("title").textContent = "\u201C" + pick.title + "\u201D";
+    document.getElementById("artist").textContent = pick.artist;
+  } else {
+    document.getElementById("rank").style.display = "none";
+    document.getElementById("title").textContent = "A classic '80s hit";
+    document.getElementById("artist").textContent = "Cueing it up\u2026";
+  }
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    document.getElementById("bar").style.width = "100%"; }); });
+  setTimeout(function(){ location.replace(pick.url); }, DELAY_MS);
+}
+</script>
 </body>
 </html>
